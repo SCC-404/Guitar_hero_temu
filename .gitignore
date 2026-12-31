@@ -1,0 +1,25 @@
+# Salidas de compilacion de Code Composer Studio
+Proyecto_SE/Debug/
+Proyecto_SE/Release/
+**/*.d
+**/*.o
+**/*.obj
+**/*.out
+**/*.map
+
+# Archivos temporales de CCS / Eclipse
+Proyecto_SE/.launches/
+Proyecto_SE/.settings/org.eclipse.cdt.ui.prefs
+.metadata/
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Archivos temporales del sistema
+.DS_Store
+Thumbs.db
