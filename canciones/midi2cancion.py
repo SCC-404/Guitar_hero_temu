@@ -1,8 +1,10 @@
-"""Convierte la melodia de un MIDI en cancion.h
+"""Convierte la melodia de un MIDI en un .h para musica.c
    Instalar:  pip install mido
    Ver pistas:  python midi2cancion.py cancion.mid
    Convertir:   python midi2cancion.py cancion.mid 1
 """
+import os
+import re
 import sys
 import mido
 
@@ -69,19 +71,25 @@ def nombre(n):
         n -= 12
     return NOMBRES[n % 12] + str(n // 12 - 1)
 
-with open("cancion.h", "w") as out:
-    out.write('#ifndef CANCION_H\n#define CANCION_H\n#include <stdint.h>\n#include "config.h"\n\n')
-    out.write("#define BPM %d\n\n" % bpm)
-    out.write("typedef struct { uint16_t periodo; uint8_t figura; } Nota;\n\n")
-    out.write("#define NOTA(f) ((uint16_t)(TIMER_HZ / (f)))\n#define SIL 0\n")
-    for n in range(60, 84):
-        out.write("#define %s NOTA(%.2f)\n" % (nombre(n), 440 * 2 ** ((n - 69) / 12)))
-    out.write("\nstatic const Nota cancion[] = {\n")
+# El nombre del .h y de la cancion sale del nombre del .mid
+base = os.path.splitext(os.path.basename(sys.argv[1]))[0]
+ident = re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_")
+if not ident or ident[0].isdigit():
+    ident = "c_" + ident
+if ident in ("musica", "main"):
+    ident += "_cancion"
+
+with open(ident + ".h", "w") as out:
+    g = "CANCION_" + ident.upper() + "_H"
+    out.write('#ifndef %s\n#define %s\n\n#include "musica.h"\n\n' % (g, g))
+    out.write("static const Nota notas_%s[] = {\n" % ident)
     for i in range(0, len(filas), 4):
         out.write("    " + " ".join("{%s,%d}," % (nombre(n), d) for n, d in filas[i:i+4]) + "\n")
-    out.write("};\n\n#define N_NOTAS (sizeof(cancion) / sizeof(cancion[0]))\n#endif\n")
+    out.write("};\n\nstatic const Cancion %s = {\n" % ident)
+    out.write("    notas_%s,\n    sizeof(notas_%s) / sizeof(notas_%s[0]),\n" % (ident, ident, ident))
+    out.write("    %d                          // BPM\n};\n\n#endif\n" % bpm)
 
 seg = sum(d for _, d in filas) * 15 / bpm
-print("cancion.h: %d filas, %d BPM, %.0f s, unos %d bytes" % (len(filas), bpm, seg, 4 * len(filas)))
-if seg > 600:
-    print("Aviso: pasa de 10 min, el contador de 16 bits se desborda")
+print("%s.h: %d filas, %d BPM, %.0f s, unos %d bytes" % (ident, len(filas), bpm, seg, 4 * len(filas)))
+if not 1 <= bpm <= 255:
+    print("Aviso: el BPM debe estar entre 1 y 255")
