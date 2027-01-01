@@ -22,3 +22,11 @@ Proyecto para la asignatura de **Sistemas Electrónicos** de 3º de **GIERM**.
 * Interfaz base en pantalla con 4 carriles y prueba funcional con 2 botones del BoosterPack.
 * **`midi2cancion.py`**: script en Python que lee un archivo `.midi` y lo convierte a un archivo de cabecera (`.h`) para poder usarlo en el proyecto más adelante.
 * **`escuchar.py`**: script en Python que simula cómo sonaría la canción en la placa a través del buzzer.
+
+
+### V0.2
+
+* **`prueba_leds2.c`**: Código para probar los 4 leds y su conexión con la BoosterPack.
+* Añadida una primera canción ya implementada como cabecera y posibles canciones nuevas como `.midi`.
+* **Módulo de canción (`.h` y `.c`)**: Códigos que serán integrados en `main.c` para leer una canción y reproducirla mediante el buzzer.
+* **`prueba_cancion.c`**: Código para probar el buzzer de la BoosterPack con el módulo de canción que se implementará finalmente.
